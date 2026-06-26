@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>নামাজের সময়সূচি - রংপুর</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #022c22;
+            /* ইসলামিক ৮-কোণাবিশিষ্ট জ্যামিতিক তারকার প্যাটার্ন */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0 L37 23 L60 30 L37 37 L30 60 L23 37 L0 30 L23 23 Z' fill='%23059669' fill-opacity='0.07'/%3E%3Cpath d='M30 10 L34 26 L50 30 L34 34 L30 50 L26 34 L10 30 L26 26 Z' fill='%2310b981' fill-opacity='0.04'/%3E%3C/svg%3E");
+            color: #ecfdf5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(4, 47, 31, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(52, 211, 153, 0.15);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        .glow-text { text-shadow: 0 0 20px rgba(52, 211, 153, 0.7); }
+        .glow-border { box-shadow: 0 0 20px rgba(52, 211, 153, 0.25); }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid #34d399;
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="flex flex-col items-center p-4 md:p-6 min-h-screen relative pb-48">
+
+    <div class="w-full max-w-lg mt-2 relative z-10">
+        <div class="glass-card w-full rounded-[2rem] p-6 relative overflow-hidden mb-6">
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-emerald-600 rounded-full mix-blend-screen filter blur-3xl opacity-20"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-green-500 rounded-full mix-blend-screen filter blur-3xl opacity-20"></div>
+
+            <div class="text-center relative z-10 mb-8">
+                <h1 class="text-2xl md:text-3xl font-bold text-emerald-300 tracking-wide mb-2">রংপুর নামাজের সময়সূচি</h1>
+                <p class="text-sm md:text-base text-emerald-200/80" id="gregorianDate">তারিখ লোড হচ্ছে...</p>
+                <p class="text-xs text-emerald-400/60 font-medium mt-1" id="hijriDate"></p>
+                <div class="text-5xl font-extrabold tracking-widest glow-text mt-5 text-emerald-400" id="liveClock">০০:০০:০০</div>
+            </div>
+
+            <div class="relative z-10">
+                <h3 class="text-sm font-bold text-emerald-300 mb-4 border-b border-emerald-500/30 pb-2">নামাযজের সময়  </h3>
+                
+                <div id="loadingIndicator" class="flex justify-center py-6">
+                    <div class="loader"></div>
+                </div>
+
+                <ul id="prayerList" class="space-y-3">
+                    </ul>
+            </div>
+        </div>
+
+        <div class="glass-card w-full rounded-2xl p-5 mb-6 relative z-10">
+            <h3 class="text-sm font-bold text-rose-300 mb-3 border-b border-rose-500/30 pb-2">৩টি নিষিদ্ধ সময় (নামাজ পড়া নিষেধ)</h3>
+            <div class="grid grid-cols-1 gap-2.5 text-sm" id="prohibitedTimesContainer">
+                <div class="flex justify-between items-center p-3 rounded-xl bg-rose-950/40 border border-rose-500/20">
+                    <span class="text-rose-200 font-medium">১. সূর্যোদয়</span>
+                    <span id="fSunrise" class="text-rose-300 font-bold">--:--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 rounded-xl bg-rose-950/40 border border-rose-500/20">
+                    <span class="text-rose-200 font-medium">২. দ্বিপ্রহর (জাওয়াল)</span>
+                    <span id="fZawal" class="text-rose-300 font-bold">--:--</span>
+                </div>
+                <div class="flex justify-between items-center p-3 rounded-xl bg-rose-950/40 border border-rose-500/20">
+                    <span class="text-rose-200 font-medium">৩. সূর্যাস্ত</span>
+                    <span id="fSunset" class="text-rose-300 font-bold">--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="w-full text-center text-xs text-emerald-400/50 pt-4 pb-8">
+            <p>আলহামদুলিল্লাহ • ইসলামিক রিয়েল-টাইম ড্যাশবোর্ড</p>
+            <p class="mt-1.5 text-emerald-300/70 font-medium text-sm">ডিজাইন ও ডেভেলপমেন্ট: <span class="text-emerald-300 font-bold">M.I. Zim</span></p>
+        </footer>
+    </div>
+
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg z-50">
+        <div class="glass-card rounded-[1.5rem] p-5 text-center border-emerald-400/50 bg-[#022c22]/90 glow-border">
+            <h2 class="text-lg md:text-xl text-emerald-200 mb-1">বর্তমান ওয়াক্ত: <span id="activeWaqtName" class="font-bold text-white text-2xl ml-1">...</span></h2>
+            <p class="text-xs text-emerald-300/80 mb-2 font-medium" id="countdownLabel">ওয়াক্ত শেষ/কাজা হতে বাকি</p>
+            <div class="text-4xl md:text-5xl font-bold text-emerald-400 glow-text tracking-wider" id="activeCountdown">০০:০০:০০</div>
+        </div>
+    </div>
+
+    <script>
+        // বাংলা সংখ্যা কনভার্টার
+        const banglaDigits = { '0':'০', '1':'১', '2':'২', '3':'৩', '4':'৪', '5':'৫', '6':'৬', '7':'৭', '8':'৮', '9':'৯' };
+        const enToBn = (str) => String(str).replace(/[0-9]/g, w => banglaDigits[w]);
+        const bnAmPm = (ampm) => ampm === 'AM' ? 'এএম' : 'পিএম';
+
+        let apiDataYest, apiDataToday, apiDataTom;
+
+        // API থেকে আজকের, গতকালের এবং আগামীকালের ডেটা লোড করা
+        async function fetchPrayerData() {
+            try {
+                const today = new Date();
+                const yest = new Date(today); yest.setDate(today.getDate() - 1);
+                const tom = new Date(today); tom.setDate(today.getDate() + 1);
+
+                const formatDate = (d) => `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+                const baseUrl = `https://api.aladhan.com/v1/timingsByCity`;
+                const query = `?city=Rangpur&country=Bangladesh&method=1&school=1`;
+
+                const [resYest, resToday, resTom] = await Promise.all([
+                    fetch(`${baseUrl}/${formatDate(yest)}${query}`).then(r => r.json()),
+                    fetch(`${baseUrl}/${formatDate(today)}${query}`).then(r => r.json()),
+                    fetch(`${baseUrl}/${formatDate(tom)}${query}`).then(r => r.json())
+                ]);
+
+                apiDataYest = resYest.data;
+                apiDataToday = resToday.data;
+                apiDataTom = resTom.data;
+
+                document.getElementById('loadingIndicator').style.display = 'none';
+                
+                updateDashboard();
+                setInterval(updateDashboard, 1000);
+            } catch (error) {
+                console.error("ডেটা লোড করতে সমস্যা:", error);
+                document.getElementById('gregorianDate').innerText = "ইন্টারনেট সংযোগ চেক করুন!";
+            }
+        }
+
+        // টাইম স্ট্রিং (যেমন "15:30") কে Date অবজেক্টে রূপান্তর
+        function parseTime(baseDate, timeStr) {
+            let [time] = timeStr.split(' ');
+            if (timeStr.includes('(')) time = timeStr.split(' ')[0];
+            let [h, m] = time.split(':').map(Number);
+            const target = new Date(baseDate);
+            target.setHours(h, m, 0, 0);
+            return target;
+        }
+
+        // 12-hour ফরম্যাটে সময় দেখানো (বাংলায়)
+        function formatAMPM(dateObj) {
+            let h = dateObj.getHours();
+            let m = dateObj.getMinutes();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12; h = h ? h : 12;
+            m = m < 10 ? '0' + m : m;
+            return enToBn(`${h}:${m} ${ampm}`);
+        }
+
+        function updateDashboard() {
+            if (!apiDataToday) return;
+
+            const now = new Date();
+            const nowTime = now.getTime();
+
+            // রিয়েল-টাইম ডিজিটাল ঘড়ি ও তারিখ
+            let h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12; h = h ? h : 12;
+            h = h < 10 ? '0' + h : h; m = m < 10 ? '0' + m : m; s = s < 10 ? '0' + s : s;
+            document.getElementById('liveClock').innerText = enToBn(`${h}:${m}:${s} ${ampm}`);
+
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('gregorianDate').innerText = enToBn(now.toLocaleDateString('bn-BD', dateOptions));
+            document.getElementById('hijriDate').innerText = enToBn(`${apiDataToday.date.hijri.day} ${apiDataToday.date.hijri.month.en}, ${apiDataToday.date.hijri.year} হিজরি`);
+
+            // ইসলামিক দিন গণনা লজিক (মাগরিব থেকে শুরু)
+            const todayMaghribTime = parseTime(now, apiDataToday.timings.Maghrib).getTime();
+            const isAfterMaghrib = nowTime >= todayMaghribTime;
+
+            const dayA_Date = isAfterMaghrib ? now : new Date(nowTime - 86400000);
+            const dayB_Date = isAfterMaghrib ? new Date(nowTime + 86400000) : now;
+            
+            const dayA_Data = isAfterMaghrib ? apiDataToday : apiDataYest;
+            const dayB_Data = isAfterMaghrib ? apiDataTom : apiDataToday;
+
+            // ৫ ওয়াক্ত নামাজের ডেটা সেটআপ
+            const timeline = [
+                { id: 'Fajr', name: 'ফজর', start: parseTime(dayB_Date, dayB_Data.timings.Fajr), end: parseTime(dayB_Date, dayB_Data.timings.Sunrise) },
+                { id: 'Dhuhr', name: 'যোহর', start: parseTime(dayB_Date, dayB_Data.timings.Dhuhr), end: parseTime(dayB_Date, dayB_Data.timings.Asr) },
+                { id: 'Asr', name: 'আসর', start: parseTime(dayB_Date, dayB_Data.timings.Asr), end: parseTime(dayB_Date, dayB_Data.timings.Sunset) },
+                { id: 'Maghrib', name: 'মাগরিব', start: parseTime(dayA_Date, dayA_Data.timings.Maghrib), end: parseTime(dayA_Date, dayA_Data.timings.Isha) },
+                { id: 'Isha', name: 'এশা', start: parseTime(dayA_Date, dayA_Data.timings.Isha), end: parseTime(dayB_Date, dayB_Data.timings.Fajr) }
+            ];
+
+            // ৩টি নিষিদ্ধ সময় আপডেট
+            const sunriseStart = parseTime(dayB_Date, dayB_Data.timings.Sunrise);
+            const sunriseEnd = new Date(sunriseStart.getTime() + 15 * 60000);
+            document.getElementById('fSunrise').innerText = `${formatAMPM(sunriseStart)} - ${formatAMPM(sunriseEnd)}`;
+
+            const dhuhrStart = parseTime(dayB_Date, dayB_Data.timings.Dhuhr);
+            const zawalStart = new Date(dhuhrStart.getTime() - 15 * 60000);
+            document.getElementById('fZawal').innerText = `${formatAMPM(zawalStart)} - ${formatAMPM(dhuhrStart)}`;
+
+            const maghribStart = parseTime(dayB_Date, dayB_Data.timings.Maghrib); // আজকের সূর্যাস্ত
+            const sunsetStart = new Date(maghribStart.getTime() - 15 * 60000);
+            document.getElementById('fSunset').innerText = `${formatAMPM(sunsetStart)} - ${formatAMPM(maghribStart)}`;
+
+            // বর্তমান ওয়াক্ত বের করা
+            let activePrayer = null;
+            for (let p of timeline) {
+                if (nowTime >= p.start.getTime() && nowTime < p.end.getTime()) {
+                    activePrayer = p; break;
+                }
+            }
+
+            // কাউন্টডাউন এবং ফিক্সড বক্স আপডেট
+            if (activePrayer) {
+                document.getElementById('activeWaqtName').innerText = activePrayer.name;
+                document.getElementById('countdownLabel').innerText = `${activePrayer.name} ওয়াক্ত শেষ/কাজা হতে বাকি`;
+                
+                let diff = activePrayer.end.getTime() - nowTime;
+                let ch = Math.floor(diff / 3600000);
+                let cm = Math.floor((diff % 3600000) / 60000);
+                let cs = Math.floor((diff % 60000) / 1000);
+                
+                ch = ch < 10 ? '0'+ch : ch; cm = cm < 10 ? '0'+cm : cm; cs = cs < 10 ? '0'+cs : cs;
+                document.getElementById('activeCountdown').innerText = enToBn(`${ch}:${cm}:${cs}`);
+            } else {
+                document.getElementById('activeWaqtName').innerText = "নিষিদ্ধ/বিরতি সময়";
+                document.getElementById('countdownLabel').innerText = "পরবর্তী ওয়াক্তের জন্য অপেক্ষা করুন";
+                document.getElementById('activeCountdown').innerText = enToBn("--:--:--");
+            }
+
+            // নামাজের স্থায়ী তালিকা রেন্ডার (Kaza, Active, Future লজিক)
+            const listContainer = document.getElementById('prayerList');
+            listContainer.innerHTML = '';
+
+            timeline.forEach(prayer => {
+                const li = document.createElement('li');
+                const timeStr = formatAMPM(prayer.start);
+                
+                let isKaza = nowTime >= prayer.end.getTime();
+                let isActive = nowTime >= prayer.start.getTime() && nowTime < prayer.end.getTime();
+
+                if (isKaza) {
+                    // ডার্ক গ্রিন ইফেক্ট (ওয়াক্ত শেষ)
+                    li.className = "flex justify-between items-center p-3.5 rounded-xl bg-[#022c22] border border-emerald-900/50 text-emerald-700/60 shadow-inner";
+                    li.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="font-semibold text-[15px] line-through">${prayer.name}</span>
+                            <span class="text-[10px] bg-emerald-950/80 text-emerald-700 px-2 py-0.5 rounded font-bold tracking-wide border border-emerald-900/30">কাজা / শেষ</span>
+                        </div>
+                        <span class="font-bold text-[15px] line-through">${timeStr}</span>
+                    `;
+                } else if (isActive) {
+                    // গ্লোয়িং অ্যাকটিভ ইফেক্ট (চলতি ওয়াক্ত)
+                    li.className = "flex justify-between items-center p-4 rounded-xl bg-emerald-500/20 border border-emerald-400/50 glow-border transform scale-[1.02] transition-transform";
+                    li.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 shadow-[0_0_8px_#34d399]"></span>
+                            </span>
+                            <span class="font-bold text-white text-[16px]">${prayer.name}</span>
+                            <span class="text-[10px] bg-emerald-500/30 text-emerald-100 px-2 py-0.5 rounded font-bold tracking-wide border border-emerald-400/30">চলতি ওয়াক্ত</span>
+                        </div>
+                        <span class="font-bold text-emerald-300 text-[16px] tracking-wide">${timeStr}</span>
+                    `;
+                } else {
+                    // গ্লাস-মরফিজম (আগামী ওয়াক্ত)
+                    li.className = "flex justify-between items-center p-3.5 rounded-xl bg-white/5 border border-white/5 text-emerald-100";
+                    li.innerHTML = `
+                        <span class="font-medium text-[15px] text-emerald-100/90">${prayer.name}</span>
+                        <span class="font-semibold text-[15px] text-emerald-200/70">${timeStr}</span>
+                    `;
+                }
+                listContainer.appendChild(li);
+            });
+        }
+
+        // স্ক্রিপ্ট শুরু করা
+        fetchPrayerData();
+    </script>
+</body>
+</html>
